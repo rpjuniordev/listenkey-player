@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#121212" />
+  <meta name="description" content="Listenkey Player: abre os arquivos .lkey do Listenkey e mostra as notas e os acordes junto com a música." />
+  <title>Listenkey Player</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icones/favicon.png" />
+  <link rel="apple-touch-icon" href="icones/icone-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ícones SVG reutilizados (nada de emoji na interface) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-voltar" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-tras" viewBox="0 0 24 24"><path d="M11.5 6.5L5 12l6.5 5.5zM19 6.5L12.5 12l6.5 5.5z" fill="currentColor"/></symbol>
+    <symbol id="i-frente" viewBox="0 0 24 24"><path d="M12.5 6.5L19 12l-6.5 5.5zM5 6.5L11.5 12 5 17.5z" fill="currentColor"/></symbol>
+    <symbol id="i-inicio" viewBox="0 0 24 24"><rect x="5" y="6" width="2.4" height="12" rx="1" fill="currentColor"/><path d="M19 6.5L9.5 12l9.5 5.5z" fill="currentColor"/></symbol>
+    <symbol id="i-laco" viewBox="0 0 24 24"><path d="M17 7H8a4 4 0 0 0-4 4v1M7 17h9a4 4 0 0 0 4-4v-1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M15 4l3 3-3 3M9 14l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-mixer" viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3.5" y="12" width="5" height="3.2" rx="1" fill="currentColor"/><rect x="9.5" y="7" width="5" height="3.2" rx="1" fill="currentColor"/><rect x="15.5" y="14" width="5" height="3.2" rx="1" fill="currentColor"/></symbol>
+    <symbol id="i-lixeira" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.8h5V7M6.5 7l1 12.2a1 1 0 0 0 1 .8h7a1 1 0 0 0 1-.8l1-12.2M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-abrir" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 11v5M9.5 13.5h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></symbol>
+    <symbol id="i-coracao" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.4 3 4.5 6.7 4.5c2.1 0 3.6 1.2 4.3 2.4h2c.7-1.2 2.2-2.4 4.3-2.4 3.7 0 5.7 3.9 4.3 7.2C19.5 16.4 12 21 12 21z" fill="currentColor"/></symbol>
+    <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-teclado" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 5v14M12 5v14M16 5v14" stroke="currentColor" stroke-width="1.6"/><rect x="6.6" y="5" width="2.8" height="8" fill="currentColor"/><rect x="14.6" y="5" width="2.8" height="8" fill="currentColor"/></symbol>
+    <symbol id="i-braco" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 7v10M11.5 7v10M16 7v10M2.5 10.3h19M2.5 13.7h19" stroke="currentColor" stroke-width="1.3"/></symbol>
+  </svg>
+
+  <!-- ===================== biblioteca ===================== -->
+  <section id="biblioteca" class="tela">
+    <header class="topo-bib">
+      <img src="icones/icone-192.png" alt="" class="logo" width="40" height="40" />
+      <h1>Listenkey <b>Player</b></h1>
+      <span class="espaco"></span>
+      <button id="btn-sobre" class="btn-icone" aria-label="Sobre"><svg><use href="#i-info"/></svg></button>
+      <label class="btn-principal">
+        <svg><use href="#i-abrir"/></svg><span>Abrir .lkey</span>
+        <input id="arquivo" type="file" accept=".lkey,application/zip,application/octet-stream" multiple hidden />
+      </label>
+    </header>
+    <div class="busca"><svg><use href="#i-busca"/></svg><input id="busca" type="search" placeholder="Buscar música ou artista" autocomplete="off" /></div>
+    <div id="aviso-bib" class="aviso-bib" hidden></div>
+    <ul id="lista" class="lista"></ul>
+    <div id="vazio" class="vazio" hidden>
+      <h2>Nenhuma música ainda</h2>
+      <p>O Listenkey Player abre os arquivos <b>.lkey</b> que o <b>Listenkey</b> (no computador) cria
+        depois de analisar uma música.</p>
+      <ol>
+        <li>No Listenkey do computador, analise a música e salve o arquivo <b>.lkey</b>.</li>
+        <li>Mande o arquivo para o celular: WhatsApp, e-mail, Google Drive ou cabo USB.</li>
+        <li>Toque em <b>Abrir .lkey</b> aqui em cima, ou no WhatsApp use <b>Compartilhar → Listenkey Player</b>.</li>
+      </ol>
+      <p class="fraco">Depois de aberta, a música fica guardada neste aparelho e abre até sem internet.</p>
+    </div>
+  </section>
+
+  <!-- ===================== tocador ===================== -->
+  <section id="tocador" class="tela" hidden>
+    <header class="topo-toc">
+      <button id="btn-voltar" class="btn-icone" aria-label="Voltar"><svg><use href="#i-voltar"/></svg></button>
+      <div class="titulos"><div id="toc-titulo" class="titulo"></div><div id="toc-sub" class="sub"></div></div>
+      <div id="instrumentos" class="instrumentos" role="tablist"></div>
+      <button id="btn-vista" class="btn-icone" aria-label="Trocar braço / teclado" hidden><svg><use href="#i-teclado"/></svg></button>
+    </header>
+
+    <div class="monitor">
+      <div id="video-box" class="video-box" hidden><video id="video" muted playsinline preload="auto"></video></div>
+      <div class="painel-acorde">
+        <div class="acorde-agora"><span class="rotulo">ACORDE</span><span id="acorde-nome" class="acorde-nome">—</span><span id="acorde-info" class="acorde-info"></span></div>
+        <canvas id="acorde-teclado" class="acorde-teclado"></canvas>
+        <div class="acorde-prox"><span class="rotulo">PRÓXIMO</span><span id="acorde-prox" class="acorde-prox-nome">—</span></div>
+      </div>
+    </div>
+    <div id="faixa-acordes" class="faixa-acordes"></div>
+
+    <div id="palco" class="palco"><canvas id="vista"></canvas><div id="zoom-aviso" class="zoom-aviso" hidden></div>
+      <div id="oitavas" class="oitavas" hidden><button id="oit-menos" class="btn" aria-label="Oitava abaixo"><svg><use href="#i-voltar"/></svg></button><span id="oit-txt"></span><button id="oit-mais" class="btn" aria-label="Oitava acima"><svg class="espelho"><use href="#i-voltar"/></svg></button></div></div>
+
+    <!-- barra flutuante -->
+    <div id="barra" class="barra">
+      <canvas id="progresso" class="progresso"></canvas>
+      <div class="tempos"><span id="t-agora">0:00</span><span id="t-total">0:00</span></div>
+      <div class="controles">
+        <div class="grupo">
+          <button id="btn-inicio" class="btn" aria-label="Voltar ao início"><svg><use href="#i-inicio"/></svg></button>
+          <button id="btn-tras" class="btn" aria-label="Voltar 5 segundos"><svg><use href="#i-tras"/></svg></button>
+          <button id="btn-play" class="btn-play" aria-label="Tocar"><svg><use href="#i-play"/></svg></button>
+          <button id="btn-frente" class="btn" aria-label="Avançar 5 segundos"><svg><use href="#i-frente"/></svg></button>
+        </div>
+        <div class="grupo">
+          <button class="btn txt vel" data-vel="0.5">0,5x</button>
+          <button class="btn txt vel" data-vel="0.75">0,75x</button>
+          <button class="btn txt vel" data-vel="1">1x</button>
+          <button class="btn txt vel" data-vel="1.25">1,25x</button>
+        </div>
+        <div class="grupo">
+          <button id="btn-laco" class="btn" aria-label="Repetir trecho"><svg><use href="#i-laco"/></svg></button>
+          <button id="laco-tam" class="btn txt pequeno" aria-label="Tamanho do trecho">10 s</button>
+          <button id="btn-mixer" class="btn" aria-label="Mixer" hidden><svg><use href="#i-mixer"/></svg></button>
+        </div>
+      </div>
+    </div>
+    <div id="puxador" class="puxador" aria-hidden="true"></div>
+
+    <audio id="audio" preload="auto"></audio>
+    <div id="faixas-audio" hidden></div>
+  </section>
+
+  <!-- ===================== janelas ===================== -->
+  <dialog id="dlg-remover" class="janela">
+    <h3>Tirar da lista</h3>
+    <p>Tirar <b id="remover-nome"></b> da lista?</p>
+    <p class="fraco">Sai do Player neste aparelho. O arquivo .lkey original não é apagado.</p>
+    <div class="acoes"><button id="remover-nao" class="btn-sec">Cancelar</button><button id="remover-sim" class="btn-perigo">Tirar da lista</button></div>
+  </dialog>
+
+  <dialog id="dlg-mixer" class="janela">
+    <h3>Mixer</h3>
+    <p class="fraco">Desligue ou abaixe um instrumento para tocar junto no lugar dele.</p>
+    <div id="mixer-linhas" class="mixer-linhas"></div>
+    <div class="acoes"><button id="mixer-zerar" class="btn-sec">Tudo ligado</button><button id="mixer-fechar" class="btn-ok">Fechar</button></div>
+  </dialog>
+
+  <dialog id="dlg-sobre" class="janela sobre">
+    <div class="sobre-topo"><img src="icones/icone-192.png" alt="" width="56" height="56" />
+      <div><h3>Listenkey Player</h3><div id="sobre-versao" class="fraco"></div>
+        <div class="fraco">Audio &amp; Video Music Transcription Suite · por Rpjunior (Ronaldo Junior)</div></div></div>
+    <p id="sobre-aviso" class="aviso"></p>
+    <p class="pequeno">Privacidade: tudo fica neste aparelho. O Player não tem conta, não tem servidor e não
+      envia nada para a internet. As músicas abertas ficam guardadas só no navegador deste aparelho.</p>
+    <p id="sobre-licenca" class="pequeno"></p>
+    <p class="pequeno">Site oficial: <a id="sobre-site" href="https://github.com/rpjuniordev/listenkey" target="_blank" rel="noopener">github.com/rpjuniordev/listenkey</a></p>
+    <p class="pequeno fraco">Componentes de terceiros: qrcode-generator (Kazuhiko Arase, MIT), fontes Poppins e Roboto Mono (SIL OFL / Apache 2.0).</p>
+    <div class="acoes"><button class="btn-sec btn-apoie"><svg><use href="#i-coracao"/></svg>Apoie o Listenkey</button><button id="sobre-fechar" class="btn-ok">Fechar</button></div>
+  </dialog>
+
+  <dialog id="dlg-apoie" class="janela apoie">
+    <h3>Apoie o Listenkey</h3>
+    <p class="pequeno">O Listenkey é feito por Rpjunior (Ronaldo Junior), de forma independente, e é gratuito e
+      sempre vai ser. Se ele te ajudou, você pode apoiar o desenvolvimento com qualquer valor pelo Pix.
+      É voluntário e não libera nenhuma função extra: é só um obrigado.</p>
+    <div class="pix">
+      <div id="apoie-qr" class="qr" role="img" aria-label="QR Code Pix"></div>
+      <div class="pix-info">
+        <p class="pequeno">Aponte a câmera do app do seu banco para o QR Code, ou use a chave Pix:</p>
+        <code id="apoie-chave" class="chave"></code>
+        <button id="copiar-chave" class="btn-sec">Copiar chave Pix</button>
+        <button id="copiar-codigo" class="btn-sec">Copiar Pix copia e cola</button>
+        <p class="pequeno fraco">Você escolhe o valor no app do banco.</p>
+      </div>
+    </div>
+    <div class="acoes espalhar"><span class="pequeno">Obrigado por usar o Listenkey!</span><button id="apoie-fechar" class="btn-ok">Fechar</button></div>
+  </dialog>
+
+  <div id="carregando" class="carregando" hidden><div class="spinner"></div><span id="carregando-txt">Abrindo...</span></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
